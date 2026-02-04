@@ -3,57 +3,40 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Novo Aluno</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <title>Atribuir Tarefa</title>
+    <style>
+        body { font-family: sans-serif; margin: 40px; color: #333; }
+        .container { max-width: 500px; margin: auto; }
+        h1 { border-bottom: 2px solid #eee; padding-bottom: 10px; font-size: 24px; }
+        .info-aluno { background: #f9f9f9; padding: 10px; border-radius: 4px; margin-bottom: 20px; border-left: 4px solid #007bff; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; font-size: 14px; }
+        input { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        .btn-save { background: #28a745; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        .btn-back { color: #666; text-decoration: none; font-size: 14px; margin-left: 10px; }
+    </style>
 </head>
-<body class="bg-light">
-
-<div class="container mt-5">
-    <div class="row justify-content-center">
-        <div class="col-md-8">
-            <div class="card shadow">
-                <div class="card-header bg-success text-white">
-                    <h3 class="mb-0">Cadastrar Novo Aluno</h3>
-                </div>
-                <div class="card-body">
-                    
-                    @if ($errors->any())
-                        <div class="alert alert-danger">
-                            <ul class="mb-0">
-                                @foreach ($errors->all() as $error)
-                                    <li>{{ $error }}</li>
-                                @endforeach
-                            </ul>
-                        </div>
-                    @endif
-
-                    <form action="{{ route('alunos.store') }}" method="POST">
-                        @csrf
-                        <div class="mb-3">
-                            <label for="nome" class="form-label">Nome Completo</label>
-                            <input type="text" name="nome" class="form-control" id="nome" value="{{ old('nome') }}" required>
-                        </div>
-
-                        <div class="mb-3">
-                            <label for="email" class="form-label">E-mail</label>
-                            <input type="email" name="email" class="form-control" id="email" value="{{ old('email') }}" required>
-                        </div>
-
-                        <div class="mb-3">
-                            <label for="data_nascimento" class="form-label">Data de Nascimento</label>
-                            <input type="date" name="data_nascimento" class="form-control" id="data_nascimento" value="{{ old('data_nascimento') }}" required>
-                        </div>
-
-                        <div class="d-flex justify-content-between">
-                            <a href="{{ route('alunos.index') }}" class="btn btn-secondary">Voltar</a>
-                            <button type="submit" class="btn btn-success">Salvar Aluno</button>
-                        </div>
-                    </form>
-                </div>
-            </div>
+<body>
+    <div class="container">
+        <h1>Atribuir Nova Tarefa</h1>
+        
+        <div class="info-aluno">
+            <strong>Aluno:</strong> {{ $aluno->nome }} <br>
+            <small>E-mail: {{ $aluno->email }}</small>
         </div>
-    </div>
-</div>
 
+        <form action="{{ route('tasks.store') }}" method="POST">
+            @csrf
+            <input type="hidden" name="aluno_id" value="{{ $aluno->id }}">
+
+            <div class="form-group">
+                <label>Título da Tarefa</label>
+                <input type="text" name="titulo" placeholder="Ex: Estudar Matemática" required autofocus>
+            </div>
+            
+            <button type="submit" class="btn-save">Salvar Tarefa</button>
+            <a href="{{ route('alunos.index') }}" class="btn-back">Cancelar</a>
+        </form>
+    </div>
 </body>
 </html>

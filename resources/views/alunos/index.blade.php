@@ -3,65 +3,71 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cadastro de Alunos</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <title>Lista de Alunos</title>
+    <style>
+        body { font-family: sans-serif; margin: 20px; color: #333; line-height: 1.5; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { border-bottom: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background-color: #f4f4f4; text-transform: uppercase; font-size: 12px; letter-spacing: 1px; }
+        ul { margin: 0; padding-left: 15px; font-size: 13px; color: #555; }
+        .btn { text-decoration: none; font-size: 13px; margin-right: 12px; font-weight: bold; }
+        .btn-task { color: #28a745; }
+        .btn-edit { color: #007bff; }
+        .btn-delete { color: #dc3545; border: none; background: none; cursor: pointer; padding: 0; font-family: inherit; font-weight: bold; }
+        .alert { padding: 10px; background: #d4edda; color: #155724; border: 1px solid #c3e6cb; margin-bottom: 20px; }
+    </style>
 </head>
-<body class="bg-light">
+<body>
 
-<div class="container mt-5">
-    <div class="card shadow">
-        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
-            <h3 class="mb-0">Lista de Alunos</h3>
-            <a href="{{ route('alunos.create') }}" class="btn btn-light btn-sm">Novo Aluno</a>
-        </div>
-        <div class="card-body">
-            
-            @if(session('success'))
-                <div class="alert alert-success alert-dismissible fade show" role="alert">
-                    {{ session('success') }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
-            @endif
-
-            <table class="table table-hover mt-3">
-                <thead class="table-dark">
-                    <tr>
-                        <th>ID</th>
-                        <th>Nome</th>
-                        <th>E-mail</th>
-                        <th>Data de Nascimento</th>
-                        <th width="200">Ações</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse($alunos as $aluno)
-                    <tr>
-                        <td>{{ $aluno->id }}</td>
-                        <td>{{ $aluno->nome }}</td>
-                        <td>{{ $aluno->email }}</td>
-                        <td>{{ \Carbon\Carbon::parse($aluno->data_nascimento)->format('d/m/Y') }}</td>
-                        <td>
-                            <a href="{{ route('alunos.edit', $aluno->id) }}" class="btn btn-warning btn-sm">Editar</a>
-                            
-                            <form action="{{ route('alunos.destroy', $aluno->id) }}" method="POST" class="d-inline" 
-                                  onsubmit="return confirm('Tem certeza que deseja excluir este aluno?')">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn btn-danger btn-sm">Excluir</button>
-                            </form>
-                        </td>
-                    </tr>
-                    @empty
-                    <tr>
-                        <td colspan="5" class="text-center">Nenhum aluno cadastrado.</td>
-                    </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
+    <div class="header">
+        <h1>Alunos</h1>
+        <a href="{{ route('alunos.create') }}" style="color: #28a745; text-decoration: none; font-weight: bold;">+ Novo Aluno</a>
     </div>
-</div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    @if(session('success'))
+        <div class="alert">{{ session('success') }}</div>
+    @endif
+
+    <table>
+        <thead>
+            <tr>
+                <th>Nome</th>
+                <th>Tarefas Atribuídas</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @forelse($alunos as $aluno)
+            <tr>
+                <td><strong>{{ $aluno->nome }}</strong></td>
+                <td>
+                    @if($aluno->tasks->count() > 0)
+                        <ul>
+                            @foreach($aluno->tasks as $task)
+                                <li>{{ $task->titulo }}</li>
+                            @endforeach
+                        </ul>
+                    @else
+                        <span style="color: #ccc; font-size: 13px;">Nenhuma tarefa</span>
+                    @endif
+                </td>
+                <td>
+                    <a href="{{ route('tasks.create', $aluno->id) }}" class="btn btn-task">Atribuir Task</a>
+                    
+                    <a href="{{ route('alunos.edit', $aluno->id) }}" class="btn btn-edit">Editar</a>
+                    
+                    <form action="{{ route('alunos.destroy', $aluno->id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Excluir aluno?')">
+                        @csrf @method('DELETE')
+                        <button type="submit" class="btn btn-delete">Excluir</button>
+                    </form>
+                </td>
+            </tr>
+            @empty
+            <tr><td colspan="3" style="text-align: center;">Vazio.</td></tr>
+            @endforelse
+        </tbody>
+    </table>
+
 </body>
 </html>
